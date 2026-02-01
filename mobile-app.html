@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BuildMart - Hardware Shop</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --orange: #FF6B35;
+      --dark-blue: #004E89;
+      --light-blue: #1A659E;
+      --yellow: #FFB627;
+      --charcoal: #2C2C2C;
+      --white: #FFFFFF;
+      --light-gray: #F5F5F5;
+      --border: #E0E0E0;
+    }
+
+    body {
+      font-family: 'Archivo', sans-serif;
+      background: var(--light-gray);
+      color: var(--charcoal);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    #root {
+      max-width: 480px;
+      margin: 0 auto;
+      background: white;
+      min-height: 100vh;
+      box-shadow: 0 0 50px rgba(0,0,0,0.1);
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--dark-blue) 0%, var(--light-blue) 100%);
+      color: white;
+      padding: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .logo span {
+      color: var(--yellow);
+    }
+
+    .header-icons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255,255,255,0.3);
+      transform: scale(1.1);
+    }
+
+    .badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--orange);
+      color: white;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      background: rgba(255,255,255,0.15);
+      padding: 12px 15px;
+      border-radius: 25px;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .search-bar input {
+      flex: 1;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .search-bar input::placeholder {
+      color: rgba(255,255,255,0.6);
+    }
+
+    /* Categories */
+    .categories {
+      padding: 20px;
+      background: white;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      color: var(--charcoal);
+    }
+
+    .category-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .category-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-card {
+      min-width: 100px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .category-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .category-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, var(--orange) 0%, var(--yellow) 100%);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 35px;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 15px rgba(255,107,53,0.3);
+    }
+
+    .category-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--charcoal);
+    }
+
+    /* Products */
+    .products {
+      padding: 20px;
+      background: var(--light-gray);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .product-image {
+      width: 100%;
+      height: 140px;
+      background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 50px;
+      position: relative;
+    }
+
+    .product-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--orange);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .product-info {
+      padding: 12px;
+    }
+
+    .product-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--charcoal);
+      height: 40px;
+      overflow: hidden;
+    }
+
+    .product-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--dark-blue);
+      margin-bottom: 10px;
+    }
+
+    .product-stock {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .add-to-cart-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--dark-blue) 0%, var(--light-blue) 100%);
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .add-to-cart-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0,78,137,0.4);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 480px;
+      width: 100%;
+      background: white;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 15px 0;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: #999;
+      transition: all 0.3s;
+      flex: 1;
+    }
+
+    .nav-item.active {
+      color: var(--dark-blue);
+    }
+
+    .nav-item:hover {
+      color: var(--dark-blue);
+    }
+
+    .nav-icon {
+      font-size: 24px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Cart Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      background: white;
+      max-width: 480px;
+      width: 100%;
+      border-radius: 25px 25px 0 0;
+      padding: 25px;
+      max-height: 80vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--charcoal);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 28px;
+      cursor: pointer;
+      color: #999;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 15px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cart-item-image {
+      width: 70px;
+      height: 70px;
+      background: var(--light-gray);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+    }
+
+    .cart-item-info {
+      flex: 1;
+    }
+
+    .cart-item-name {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .cart-item-price {
+      color: var(--dark-blue);
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--dark-blue);
+      background: white;
+      color: var(--dark-blue);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .qty-btn:hover {
+      background: var(--dark-blue);
+      color: white;
+    }
+
+    .cart-summary {
+      margin-top: 20px;
+      padding: 20px;
+      background: var(--light-gray);
+      border-radius: 15px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+
+    .summary-row.total {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--dark-blue);
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 2px solid var(--border);
+    }
+
+    .checkout-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--orange) 0%, var(--yellow) 100%);
+      color: white;
+      border: none;
+      padding: 18px;
+      border-radius: 15px;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.3s;
+    }
+
+    .checkout-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 8px 25px rgba(255,107,53,0.4);
+    }
+
+    .empty-cart {
+      text-align: center;
+      padding: 40px 20px;
+      color: #999;
+    }
+
+    .empty-cart-icon {
+      font-size: 80px;
+      margin-bottom: 15px;
+    }
+
+    /* Login/Register */
+    .auth-form {
+      padding: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--charcoal);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      transition: all 0.3s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--dark-blue);
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--dark-blue) 0%, var(--light-blue) 100%);
+      color: white;
+      border: none;
+      padding: 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .submit-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 8px 25px rgba(0,78,137,0.4);
+    }
+
+    .auth-switch {
+      text-align: center;
+      margin-top: 20px;
+      color: #666;
+    }
+
+    .auth-switch a {
+      color: var(--dark-blue);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const API_URL = 'http://localhost:3000/api';
+
+    // Sample data (replace with API calls)
+    const sampleCategories = [
+      { id: 1, name: 'Cement', icon: '🏗️' },
+      { id: 2, name: 'Timber', icon: '🪵' },
+      { id: 3, name: 'Roofing', icon: '🏠' },
+      { id: 4, name: 'Plumbing', icon: '🚰' },
+      { id: 5, name: 'Electrical', icon: '⚡' },
+      { id: 6, name: 'Paint', icon: '🎨' },
+      { id: 7, name: 'Tools', icon: '🔨' },
+      { id: 8, name: 'Blocks', icon: '🧱' },
+    ];
+
+    const sampleProducts = [
+      { id: 1, name: 'Bamburi Cement 50kg', price: 850, stock: 500, unit: 'bag', icon: '🏗️', featured: true },
+      { id: 2, name: '4x2 Timber 12ft', price: 450, stock: 200, unit: 'piece', icon: '🪵' },
+      { id: 3, name: 'Iron Sheet Gauge 30', price: 1200, stock: 150, unit: 'piece', icon: '🏠', featured: true },
+      { id: 4, name: 'PVC Pipe 1/2 inch', price: 180, stock: 300, unit: 'piece', icon: '🚰' },
+      { id: 5, name: 'Electrical Cable 2.5mm', price: 45, stock: 1000, unit: 'meter', icon: '⚡' },
+      { id: 6, name: 'Crown Paint 20L', price: 4500, stock: 80, unit: 'bucket', icon: '🎨', featured: true },
+    ];
+
+    function App() {
+      const [currentView, setCurrentView] = useState('home');
+      const [cart, setCart] = useState([]);
+      const [showCart, setShowCart] = useState(false);
+      const [user, setUser] = useState(null);
+      const [authMode, setAuthMode] = useState('login');
+
+      useEffect(() => {
+        // Check for saved token
+        const token = localStorage.getItem('token');
+        if (token) {
+          // Validate token and get user data
+          // For now, just set a sample user
+          setUser({ name: 'John Kamau', email: 'john@example.com' });
+        }
+      }, []);
+
+      const addToCart = (product) => {
+        const existing = cart.find(item => item.id === product.id);
+        if (existing) {
+          setCart(cart.map(item => 
+            item.id === product.id 
+              ? { ...item, quantity: item.quantity + 1 }
+              : item
+          ));
+        } else {
+          setCart([...cart, { ...product, quantity: 1 }]);
+        }
+      };
+
+      const updateQuantity = (productId, delta) => {
+        setCart(cart.map(item => 
+          item.id === productId 
+            ? { ...item, quantity: Math.max(0, item.quantity + delta) }
+            : item
+        ).filter(item => item.quantity > 0));
+      };
+
+      const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const cartTax = cartTotal * 0.16;
+      const cartFinal = cartTotal + cartTax;
+
+      return (
+        <>
+          <Header 
+            user={user} 
+            cartCount={cart.length}
+            onCartClick={() => setShowCart(true)}
+            onProfileClick={() => setCurrentView('profile')}
+          />
+
+          {currentView === 'home' && (
+            <>
+              <Categories categories={sampleCategories} />
+              <Products products={sampleProducts} onAddToCart={addToCart} />
+            </>
+          )}
+
+          {currentView === 'auth' && (
+            <AuthScreen 
+              mode={authMode} 
+              onSwitch={() => setAuthMode(authMode === 'login' ? 'register' : 'login')}
+              onSuccess={(userData) => {
+                setUser(userData);
+                setCurrentView('home');
+              }}
+            />
+          )}
+
+          {showCart && (
+            <CartModal 
+              cart={cart}
+              total={cartTotal}
+              tax={cartTax}
+              final={cartFinal}
+              onClose={() => setShowCart(false)}
+              onUpdateQuantity={updateQuantity}
+            />
+          )}
+
+          <BottomNav 
+            current={currentView} 
+            onChange={setCurrentView}
+            onAuthClick={() => setCurrentView(user ? 'profile' : 'auth')}
+          />
+        </>
+      );
+    }
+
+    function Header({ user, cartCount, onCartClick, onProfileClick }) {
+      return (
+        <div className="header">
+          <div className="header-top">
+            <div className="logo">Build<span>Mart</span></div>
+            <div className="header-icons">
+              <button className="icon-btn" onClick={onCartClick}>
+                🛒
+                {cartCount > 0 && <span className="badge">{cartCount}</span>}
+              </button>
+              <button className="icon-btn" onClick={onProfileClick}>
+                👤
+              </button>
+            </div>
+          </div>
+          <div className="search-bar">
+            <span>🔍</span>
+            <input type="text" placeholder="Search construction materials..." />
+          </div>
+        </div>
+      );
+    }
+
+    function Categories({ categories }) {
+      return (
+        <div className="categories">
+          <div className="section-title">Categories</div>
+          <div className="category-scroll">
+            {categories.map(cat => (
+              <div key={cat.id} className="category-card">
+                <div className="category-icon">{cat.icon}</div>
+                <div className="category-name">{cat.name}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function Products({ products, onAddToCart }) {
+      return (
+        <div className="products">
+          <div className="section-title">Featured Products</div>
+          <div className="product-grid">
+            {products.map(product => (
+              <div key={product.id} className="product-card">
+                <div className="product-image">
+                  {product.icon}
+                  {product.featured && <div className="product-badge">Featured</div>}
+                </div>
+                <div className="product-info">
+                  <div className="product-name">{product.name}</div>
+                  <div className="product-price">KSh {product.price.toLocaleString()}</div>
+                  <div className="product-stock">Stock: {product.stock} {product.unit}</div>
+                  <button className="add-to-cart-btn" onClick={() => onAddToCart(product)}>
+                    Add to Cart
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function CartModal({ cart, total, tax, final, onClose, onUpdateQuantity }) {
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div className="modal-title">My Cart</div>
+              <button className="close-btn" onClick={onClose}>×</button>
+            </div>
+
+            {cart.length === 0 ? (
+              <div className="empty-cart">
+                <div className="empty-cart-icon">🛒</div>
+                <div>Your cart is empty</div>
+              </div>
+            ) : (
+              <>
+                {cart.map(item => (
+                  <div key={item.id} className="cart-item">
+                    <div className="cart-item-image">{item.icon}</div>
+                    <div className="cart-item-info">
+                      <div className="cart-item-name">{item.name}</div>
+                      <div className="cart-item-price">KSh {item.price.toLocaleString()}</div>
+                      <div className="quantity-control">
+                        <button className="qty-btn" onClick={() => onUpdateQuantity(item.id, -1)}>-</button>
+                        <span>{item.quantity}</span>
+                        <button className="qty-btn" onClick={() => onUpdateQuantity(item.id, 1)}>+</button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                <div className="cart-summary">
+                  <div className="summary-row">
+                    <span>Subtotal:</span>
+                    <span>KSh {total.toLocaleString()}</span>
+                  </div>
+                  <div className="summary-row">
+                    <span>Tax (16%):</span>
+                    <span>KSh {tax.toLocaleString()}</span>
+                  </div>
+                  <div className="summary-row total">
+                    <span>Total:</span>
+                    <span>KSh {final.toLocaleString()}</span>
+                  </div>
+                </div>
+
+                <button className="checkout-btn">Proceed to Checkout</button>
+              </>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    function AuthScreen({ mode, onSwitch, onSuccess }) {
+      const [formData, setFormData] = useState({
+        email: '',
+        password: '',
+        full_name: '',
+        phone: ''
+      });
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        // Here you would make an API call
+        // For demo, just simulate success
+        onSuccess({ name: formData.full_name || 'User', email: formData.email });
+      };
+
+      return (
+        <div className="auth-form">
+          <div className="section-title">{mode === 'login' ? 'Login' : 'Create Account'}</div>
+          <form onSubmit={handleSubmit}>
+            {mode === 'register' && (
+              <>
+                <div className="form-group">
+                  <label className="form-label">Full Name</label>
+                  <input 
+                    className="form-input" 
+                    type="text" 
+                    required
+                    value={formData.full_name}
+                    onChange={(e) => setFormData({...formData, full_name: e.target.value})}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Phone Number</label>
+                  <input 
+                    className="form-input" 
+                    type="tel" 
+                    required
+                    value={formData.phone}
+                    onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                  />
+                </div>
+              </>
+            )}
+            <div className="form-group">
+              <label className="form-label">Email</label>
+              <input 
+                className="form-input" 
+                type="email" 
+                required
+                value={formData.email}
+                onChange={(e) => setFormData({...formData, email: e.target.value})}
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Password</label>
+              <input 
+                className="form-input" 
+                type="password" 
+                required
+                value={formData.password}
+                onChange={(e) => setFormData({...formData, password: e.target.value})}
+              />
+            </div>
+            <button className="submit-btn" type="submit">
+              {mode === 'login' ? 'Login' : 'Create Account'}
+            </button>
+          </form>
+          <div className="auth-switch">
+            {mode === 'login' ? "Don't have an account? " : "Already have an account? "}
+            <a onClick={onSwitch}>
+              {mode === 'login' ? 'Sign Up' : 'Login'}
+            </a>
+          </div>
+        </div>
+      );
+    }
+
+    function BottomNav({ current, onChange, onAuthClick }) {
+      return (
+        <div className="bottom-nav">
+          <div 
+            className={`nav-item ${current === 'home' ? 'active' : ''}`}
+            onClick={() => onChange('home')}
+          >
+            <div className="nav-icon">🏠</div>
+            <div className="nav-label">Home</div>
+          </div>
+          <div 
+            className={`nav-item ${current === 'orders' ? 'active' : ''}`}
+            onClick={() => onChange('orders')}
+          >
+            <div className="nav-icon">📦</div>
+            <div className="nav-label">Orders</div>
+          </div>
+          <div 
+            className={`nav-item ${current === 'wishlist' ? 'active' : ''}`}
+            onClick={() => onChange('wishlist')}
+          >
+            <div className="nav-icon">❤️</div>
+            <div className="nav-label">Wishlist</div>
+          </div>
+          <div 
+            className={`nav-item ${current === 'profile' || current === 'auth' ? 'active' : ''}`}
+            onClick={onAuthClick}
+          >
+            <div className="nav-icon">👤</div>
+            <div className="nav-label">Profile</div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>
